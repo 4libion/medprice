@@ -16,14 +16,12 @@ class RawServiceRepository(BaseRepository[RawService]):
         return list(result.scalars().all())
 
     async def get_unmatched(self, limit: int = 100) -> list[RawService]:
-        """Услуги ещё не привязанные к справочнику."""
         result = await self.session.execute(
             select(RawService).where(RawService.catalog_service_id.is_(None)).limit(limit)
         )
         return list(result.scalars().all())
 
     async def exists(self, source_id: UUID, name_raw: str) -> bool:
-        """Проверка дубликата перед вставкой — дедупликация."""
         result = await self.session.execute(
             select(RawService.id).where(
                 RawService.source_id == source_id,

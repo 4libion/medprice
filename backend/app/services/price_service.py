@@ -22,11 +22,6 @@ class PriceService:
         raw_service_id: UUID,
         price_kzt: float,
     ) -> None:
-        """
-        Сохраняет новую цену с историей:
-        1. Старая актуальная цена → is_current=False
-        2. Новая запись → is_current=True
-        """
         await self.price_repo.deactivate_clinic_service_price(clinic_id, catalog_service_id)
         await self.price_repo.create(
             clinic_id=clinic_id,
@@ -39,7 +34,6 @@ class PriceService:
         await self.session.commit()
 
     async def get_prices_for_service(self, catalog_service_id: UUID) -> list[dict]:
-        """Актуальные цены на услугу по всем клиникам — для выдачи в UI."""
         prices = await self.price_repo.get_current_prices(catalog_service_id)
         result = []
         for price in prices:
@@ -53,5 +47,4 @@ class PriceService:
                     "parsed_at": price.parsed_at.isoformat(),
                 }
             )
-        # Сортировка по цене
         return sorted(result, key=lambda x: x["price_kzt"])

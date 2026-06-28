@@ -21,7 +21,6 @@ HEADERS = {
     "Origin": "https://www.103.kz",
 }
 
-# Рубрики 103.kz → название услуги
 RUBRICS = {
     10182623: "Общий анализ крови",
     10182633: "Биохимический анализ крови",
@@ -46,7 +45,6 @@ class Med103Parser(BaseParser):
     async def get_place_ids(
         self, client: httpx.AsyncClient, rubric_id: int, city_id: int
     ) -> list[PlaceInfo]:
-        """Шаг 1: получаем все клиники для рубрики через place.getForMap."""
         response = await client.post(
             "https://api2.103.kz/batch",
             data={
@@ -84,7 +82,6 @@ class Med103Parser(BaseParser):
         city_id: int,
         template_id: int,
     ) -> list[dict]:
-        # httpx принимает повторяющиеся ключи через список туплов в content=
 
         form_data = [
             ("cityId", str(city_id)),
@@ -105,22 +102,16 @@ class Med103Parser(BaseParser):
         return response.json()["data"]["prices"]["data"]
 
     async def parse(self, url: str) -> list[ParsedItem]:
-        """
-        url формат: "almaty:10182623:10183683"
-        (город:rubricId:templateId)
-        """
         city_slug, rubric_id_str, template_id_str = url.split(":")
         rubric_id = int(rubric_id_str)
         template_id = int(template_id_str)
         city_id = CITY_IDS.get(city_slug, 1913)
 
         async with httpx.AsyncClient(headers=HEADERS, timeout=30) as client:
-            # Шаг 1 — все клиники
             places = await self.get_place_ids(client, rubric_id, city_id)
             await asyncio.sleep(1)
 
             items = []
-            # Шаг 2 — цены батчами по 20
             batch_size = 20
             for i in range(0, len(places), batch_size):
                 batch = places[i : i + batch_size]

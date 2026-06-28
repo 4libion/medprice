@@ -1,11 +1,3 @@
-"""
-Seed script: заполняет БД начальными данными и запускает парсеры.
-
-Запуск:
-    cd ~/Desktop/medprice/backend
-    uv run python -m scripts.seed
-"""
-
 import asyncio
 import re
 import sys
@@ -28,9 +20,6 @@ from app.parsers.invivo import InVivoParser
 from app.parsers.kdl import CITY_URLS, KDLParser
 from app.services.parser_service import ParserService
 
-# ──────────────────────────────────────────────
-# 1. Справочник категорий
-# ──────────────────────────────────────────────
 CATEGORIES = [
     {
         "name": "Лаборатория",
@@ -48,12 +37,7 @@ CATEGORIES = [
     {"name": "Стоматология", "slug": "stomatologiya", "description": "Стоматологические услуги"},
 ]
 
-# ──────────────────────────────────────────────
-# 2. Нормализованный справочник услуг + синонимы
-# ──────────────────────────────────────────────
-# Формат: (canonical_name, category_slug, [synonyms])
 SERVICE_CATALOG = [
-    # Лаборатория — самые частые запросы
     (
         "Общий анализ крови",
         "laboratoriya",
@@ -329,7 +313,6 @@ SERVICE_CATALOG = [
         ],
     ),
     ("Тромбоциты", "laboratoriya", ["PLT", "Platelets", "Тромбоциты крови"]),
-    # Диагностика
     (
         "УЗИ брюшной полости",
         "diagnostika",
@@ -408,7 +391,6 @@ SERVICE_CATALOG = [
             "Рентген грудной клетки",
         ],
     ),
-    # Приём врача
     (
         "Приём терапевта",
         "priyom-vracha",
@@ -503,9 +485,6 @@ SERVICE_CATALOG = [
     ),
 ]
 
-# ──────────────────────────────────────────────
-# 3. Клиники и источники парсинга
-# ──────────────────────────────────────────────
 CLINICS_AND_SOURCES = [
     {
         "clinic": {
@@ -626,7 +605,6 @@ async def seed_catalog(session: AsyncSession, cat_map: dict) -> dict[str, Servic
             await session.flush()
             catalog_map[name] = svc
 
-            # Добавляем сам canonical name как синоним
             all_synonyms = [name] + synonyms
             for syn in all_synonyms:
                 syn_clean = syn.strip()

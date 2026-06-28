@@ -15,7 +15,6 @@ class ServiceCatalogRepository(BaseRepository[ServiceCatalog]):
         return result.scalar_one_or_none()
 
     async def search_by_name(self, query: str, limit: int = 10) -> list[ServiceCatalog]:
-        """Поиск по названию — для автодополнения в UI."""
         result = await self.session.execute(
             select(ServiceCatalog)
             .where(
@@ -27,7 +26,6 @@ class ServiceCatalogRepository(BaseRepository[ServiceCatalog]):
         return list(result.scalars().all())
 
     async def find_by_synonym(self, synonym: str) -> ServiceCatalog | None:
-        """Поиск нормализованной услуги по синониму — для матчинга при парсинге."""
         result = await self.session.execute(
             select(ServiceCatalog)
             .join(ServiceSynonym, ServiceSynonym.service_id == ServiceCatalog.id)

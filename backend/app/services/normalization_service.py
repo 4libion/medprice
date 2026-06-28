@@ -15,14 +15,6 @@ class NormalizationService:
         self.raw_repo = RawServiceRepository(session)
 
     async def match(self, raw_service_id, name_raw: str) -> bool:
-        """
-        Привязывает raw_service к справочнику.
-        Стратегии (по порядку):
-        1. Точное совпадение по синониму
-        2. name_raw содержит синоним (substring)
-        3. Синоним содержится в name_raw (reverse substring)
-        Если ничего — в unmatched queue.
-        """
         raw_service = await self.raw_repo.get_by_id(raw_service_id)
         if not raw_service:
             return False
@@ -40,7 +32,6 @@ class NormalizationService:
         return False
 
     async def _match_exact(self, name_raw: str):
-        """Точное совпадение синонима (case-insensitive)."""
         result = await self.session.execute(
             select(ServiceCatalog)
             .join(ServiceSynonym, ServiceSynonym.service_id == ServiceCatalog.id)
@@ -50,17 +41,8 @@ class NormalizationService:
         return result.scalar_one_or_none()
 
     async def _match_substring(self, name_raw: str):
-        """
-        Ищем синоним который ВХОДИТ в name_raw.
-        Например: name_raw = 'Общий анализ крови (ОАК без СОЭ)'
-        синоним = 'ОАК' → совпадение.
-
-        Берём синоним с наибольшей длиной (самый специфичный).
-        """
         name_lower = name_raw.lower()
 
-        # Загружаем все синонимы с их service_id
-        # Фильтруем на Python — синонимов ~200, это быстро
         result = await self.session.execute(
             select(ServiceSynonym.synonym, ServiceSynonym.service_id)
         )
@@ -72,7 +54,6 @@ class NormalizationService:
             if not syn or len(syn) < 3:
                 continue
             syn_lower = syn.lower()
-            # Синоним входит в название raw
             if syn_lower in name_lower:
                 if len(syn) > best_len:
                     best_len = len(syn)

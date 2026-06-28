@@ -1,9 +1,3 @@
-"""
-Добавляет новые услуги в каталог из unmatched KDL и Helix.
-Запуск:
-    docker exec medprice-backend uv run python -m scripts.expand_catalog
-"""
-
 import asyncio
 import re
 import sys
@@ -20,9 +14,7 @@ from app.models.service_synonym import ServiceSynonym
 from app.services.normalization_service import NormalizationService
 from app.services.price_service import PriceService
 
-# Новые услуги для каталога: (название, category_slug, [синонимы])
 NEW_SERVICES = [
-    # ── Лаборатория — из KDL Астана ──────────────────────────
     (
         "Альбумин",
         "laboratoriya",
@@ -177,7 +169,6 @@ NEW_SERVICES = [
             "Alpha-1-antitrypsin",
         ],
     ),
-    # ── Лаборатория — из Helix ────────────────────────────────
     (
         "Копрограмма",
         "laboratoriya",
@@ -238,7 +229,6 @@ NEW_SERVICES = [
             "Мазок 3 точки",
         ],
     ),
-    # ── Процедуры — из Credo Med ──────────────────────────────
     (
         "Внутривенное капельное вливание",
         "protsedura",
@@ -316,7 +306,6 @@ async def main():
     print("=== Расширение каталога услуг ===\n")
 
     async with AsyncSessionLocal() as session:
-        # Загружаем категории
         result = await session.execute(select(ServiceCategory))
         cat_map = {c.slug: c for c in result.scalars().all()}
 
@@ -326,7 +315,6 @@ async def main():
         for name, cat_slug, synonyms in NEW_SERVICES:
             slug = slugify(name)
 
-            # Проверяем не существует ли уже
             existing = (
                 await session.execute(select(ServiceCatalog).where(ServiceCatalog.slug == slug))
             ).scalar_one_or_none()
@@ -348,7 +336,6 @@ async def main():
                 added_services += 1
                 print(f"  + Услуга: {name}")
 
-            # Добавляем синонимы (включая само название)
             all_synonyms = [name] + synonyms
             for syn in all_synonyms:
                 syn = syn.strip()
@@ -365,7 +352,6 @@ async def main():
         print(f"\nДобавлено услуг: {added_services}")
         print(f"Добавлено синонимов: {added_synonyms}")
 
-        # Повторная нормализация всех unmatched
         print("\nЗапускаем повторную нормализацию...")
         norm = NormalizationService(session)
         price_svc = PriceService(session)
@@ -401,7 +387,6 @@ async def main():
 
         print(f"Нормализовано дополнительно: {matched}")
 
-        # Итог
         r = await session.execute(text("SELECT COUNT(*) FROM prices WHERE is_current = true"))
         print(f"\nИтого актуальных цен в БД: {r.scalar()}")
 

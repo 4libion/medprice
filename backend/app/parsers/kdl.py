@@ -51,15 +51,11 @@ class KDLParser(BaseParser):
         soup = BeautifulSoup(response.text, "html.parser")
         items = []
 
-        # Все карточки услуг — ссылки внутри секций прайса
-        # Структура: <a href="/services/...">НазваниеКатегорияСрок Цена ₸ В корзину</a>
         for link in soup.select("a[href*='/services/']"):
             text = link.get_text(" ", strip=True)
 
-            # Убираем "В корзину" с конца
             text = text.replace("В корзину", "").strip()
 
-            # Извлекаем цену: число перед ₸
             price_match = re.search(r"([\d\s]+)\s*₸", text)
             if not price_match:
                 continue
@@ -67,22 +63,14 @@ class KDLParser(BaseParser):
             price_raw = price_match.group(0).strip()
             price_kzt = float(re.sub(r"\s+", "", price_match.group(1)))
 
-            # Убираем цену и символ ₸ из текста чтобы достать название
             text_without_price = text[: price_match.start()].strip()
 
-            # Извлекаем срок выполнения: "1 день", "2-3 дня", "7-10 дней"
             duration_days = None
             duration_match = re.search(r"(\d+)(?:-\d+)?\s*д(?:ень|ня|ней)", text_without_price)
             if duration_match:
                 duration_days = int(duration_match.group(1))
-                # Убираем срок из текста
                 text_without_price = text_without_price[: duration_match.start()].strip()
 
-            # Убираем категорию — она идёт после названия как отдельное слово/фраза
-            # Категории из сайта: Гематология, Профили, Биохимия и т.д.
-            # Они идут сразу после названия без разделителя — берём всё до последней
-            # заглавной буквы которая начинает категорию
-            # Простой подход: название — всё до первого повтора заглавного слова
             name_raw = _extract_name(text_without_price)
 
             if name_raw:
@@ -95,7 +83,6 @@ class KDLParser(BaseParser):
                     )
                 )
 
-        # Задержка чтобы не нагружать сервер
         await asyncio.sleep(1)
         return items
 

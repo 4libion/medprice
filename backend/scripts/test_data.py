@@ -1,9 +1,3 @@
-"""
-Выборка тестовых данных для проверки качества нормализации.
-Запуск:
-    docker exec medprice-backend uv run python -m scripts.test_data
-"""
-
 import asyncio
 import sys
 from pathlib import Path

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-// Координаты клиник — захардкожены
 const CLINICS = [
   {
     name: 'KDL Олимп',
@@ -57,15 +56,14 @@ export default function MapPage() {
   const mapInstanceRef = useRef(null)
 
   useEffect(() => {
-    if (mapInstanceRef.current) return // уже инициализирована
+    if (mapInstanceRef.current) return
 
-    // Ждём пока Leaflet загрузится
     const init = () => {
       if (!window.L) { setTimeout(init, 100); return }
       const L = window.L
 
       const map = L.map(mapRef.current, {
-        center: [48.0, 68.0], // центр Казахстана
+        center: [48.0, 68.0],
         zoom: 5,
       })
 
@@ -138,7 +136,6 @@ export default function MapPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 60px)' }}>
-      {/* Панель с легендой */}
       <div style={{
         background: 'white',
         borderBottom: '1px solid var(--gray-200)',
@@ -165,7 +162,6 @@ export default function MapPage() {
         </span>
       </div>
 
-      {/* Карта */}
       <div ref={mapRef} style={{ flex: 1 }} />
     </div>
   )

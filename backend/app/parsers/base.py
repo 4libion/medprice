@@ -11,14 +11,8 @@ class ParsedItem:
 
 
 class BaseParser(ABC):
-    """
-    Каждый парсер реализует только логику извлечения данных со своего сайта.
-    Сохранение в БД — через ParserService, не здесь.
-    """
-
-    parser_key: str  # "kdl", "invitro", "helix"
+    parser_key: str
 
     @abstractmethod
     async def parse(self, url: str) -> list[ParsedItem]:
-        """Принимает URL источника, возвращает список спарсенных позиций."""
         ...

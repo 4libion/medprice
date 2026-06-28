@@ -13,7 +13,6 @@ const CATEGORIES = [
   { slug: 'protsedura', label: 'Процедура' },
 ]
 
-// Координаты клиник для сортировки по расстоянию
 const CLINIC_COORDS = {
   'KDL Олимп':        { lat: 43.2220, lng: 76.8512 },
   'KDL Олимп Астана': { lat: 51.1694, lng: 71.4491 },
@@ -65,7 +64,6 @@ function SearchPage() {
 
   const [historyService, setHistoryService] = useState(null)
 
-  // Геолокация
   const [userCoords, setUserCoords] = useState(null)
   const [geoLoading, setGeoLoading] = useState(false)
   const [geoError, setGeoError] = useState(null)
@@ -73,10 +71,9 @@ function SearchPage() {
   const inputRef = useRef()
   const acTimer = useRef()
 
-  // Запрашиваем геолокацию когда выбран sort=nearest
   useEffect(() => {
     if (sort !== 'nearest') return
-    if (userCoords) return // уже есть
+    if (userCoords) return
 
     setGeoLoading(true)
     setGeoError(null)
@@ -89,13 +86,12 @@ function SearchPage() {
       err => {
         setGeoError('Не удалось получить геолокацию. Разрешите доступ в браузере.')
         setGeoLoading(false)
-        setSort('price_asc') // откат
+        setSort('price_asc')
       },
       { timeout: 8000 }
     )
   }, [sort])
 
-  // Сортировка по расстоянию — на фронте
   const sortedResults = useCallback((rows) => {
     if (sort !== 'nearest' || !userCoords || !rows) return rows
     return [...rows].sort((a, b) => {
@@ -131,7 +127,7 @@ function SearchPage() {
         price_min: priceMin ? Number(priceMin) : undefined,
         price_max: priceMax ? Number(priceMax) : undefined,
         sort: apiSort,
-        limit: sort === 'nearest' ? 100 : PAGE_SIZE, // берём больше для сортировки
+        limit: sort === 'nearest' ? 100 : PAGE_SIZE,
         offset: sort === 'nearest' ? 0 : p * PAGE_SIZE,
       })
       setResults(data)
@@ -146,7 +142,6 @@ function SearchPage() {
     if (searched && query) { setPage(0); doSearch(query, 0) }
   }, [city, categorySlug, sort])
 
-  // Ждём геолокацию перед поиском nearest
   useEffect(() => {
     if (sort === 'nearest' && userCoords && searched && query) {
       doSearch(query, 0)
@@ -249,7 +244,6 @@ function SearchPage() {
               <option value="nearest">📍 Ближайший</option>
             </select>
 
-            {/* Статус геолокации */}
             {sort === 'nearest' && geoLoading && (
               <span style={{ fontSize: '.8rem', color: 'var(--teal)', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ width: 12, height: 12, border: '2px solid var(--teal)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin .7s linear infinite', display: 'inline-block' }} />
@@ -296,7 +290,7 @@ function SearchPage() {
 
               <div className="results-grid">
                 {displayResults.map((r, i) => {
-                  // Расстояние до клиники
+
                   const coords = CLINIC_COORDS[r.clinic_name]
                   const dist = (sort === 'nearest' && userCoords && coords)
                     ? haversine(userCoords.lat, userCoords.lng, coords.lat, coords.lng)

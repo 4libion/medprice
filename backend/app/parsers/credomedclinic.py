@@ -8,13 +8,6 @@ from app.parsers.base import BaseParser, ParsedItem
 
 
 class CredoMedParser(BaseParser):
-    """
-    Parser for Credo Med clinic (cmclinic.kz).
-    Single HTML page, one table:
-    Код | Название услуги | Категории | Цена | Тег
-    Price format: 7'000 (apostrophe as thousands separator)
-    """
-
     parser_key = "credomedclinic"
 
     async def parse(self, url: str) -> list[ParsedItem]:
@@ -43,10 +36,8 @@ class CredoMedParser(BaseParser):
             if not name_raw or not price_raw:
                 continue
 
-            # Нормализуем название: убираем двойные пробелы и точку в конце
             name_raw = re.sub(r"\s+", " ", name_raw).strip().rstrip(".")
 
-            # Убираем апостроф-разделитель тысяч: 7'000 → 7000
             price_clean = re.sub(r"[^\d]", "", price_raw)
             if not price_clean:
                 continue

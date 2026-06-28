@@ -23,19 +23,10 @@ class ParserService:
         price_raw: str | None = None,
         duration_days: int | None = None,
     ) -> None:
-        """
-        Вызывается парсером для каждой спарсенной строки прайса.
-        1. Дедупликация
-        2. Сохранение raw
-        3. Нормализация
-        4. Если нормализовано — сохранение цены с историей
-        """
-        # Дедупликация
         already_exists = await self.raw_repo.exists(source.id, name_raw)
         if already_exists:
             return
 
-        # Сохраняем raw
         raw_service = await self.raw_repo.create(
             source_id=source.id,
             name_raw=name_raw,
@@ -45,10 +36,8 @@ class ParserService:
         )
         await self.session.commit()
 
-        # Нормализация
         matched = await self.normalization_svc.match(raw_service.id, name_raw)
 
-        # Если нашли соответствие и есть цена — сохраняем в prices
         if matched and price_kzt is not None:
             raw_service = await self.raw_repo.get_by_id(raw_service.id)
             await self.price_svc.save_price(
@@ -59,7 +48,6 @@ class ParserService:
             )
 
     async def mark_source_parsed(self, source: ParseSource) -> None:
-        """Обновляем last_parsed_at после успешного прохода."""
         source.last_parsed_at = datetime.now(UTC)
         self.session.add(source)
         await self.session.commit()

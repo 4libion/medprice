@@ -14,7 +14,6 @@ router = APIRouter(prefix="/prices", tags=["prices"])
 
 @router.get("/history/{service_id}")
 async def price_history(service_id: UUID, db: AsyncSession = Depends(get_db)):
-    """История цен по услуге — для графика в UI."""
     service = await db.get(ServiceCatalog, service_id)
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
@@ -37,14 +36,11 @@ async def price_history(service_id: UUID, db: AsyncSession = Depends(get_db)):
     )
     rows = result.mappings().all()
 
-    # Дедупликация: для каждой клиники оставляем только is_current=True
-    # и не более 5 исторических записей
     seen: dict[str, int] = {}
     history = []
     for row in rows:
         key = row.clinic_name
         seen[key] = seen.get(key, 0) + 1
-        # Пропускаем если это не текущая цена и уже есть 3+ записей по этой клинике
         if not row.is_current and seen[key] > 3:
             continue
         history.append(

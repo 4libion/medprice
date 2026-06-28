@@ -71,7 +71,6 @@ def slugify(s: str) -> str:
 
 
 async def load_catalog(session: AsyncSession) -> list[dict]:
-    """Загружает каталог с категориями через JOIN (без lazy loading)."""
     rows = (
         await session.execute(
             text("""

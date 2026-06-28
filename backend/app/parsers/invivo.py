@@ -17,7 +17,6 @@ HEADERS = {
     "Referer": "https://invivo.kz/ru/almaty/analyzes/",
 }
 
-# Города: slug → (region_id, city_slug_in_url)
 CITY_CONFIG = {
     "almaty": (1, "almaty"),
     "astana": (28, "astana"),
@@ -29,24 +28,9 @@ API_URL = "https://invivo.kz/ru/ajax/{city}/a-and-c-search-with-panels/"
 
 
 class InVivoParser(BaseParser):
-    """
-    Parser for InVivo laboratory (invivo.kz).
-
-    Uses internal AJAX API that returns JSON with HTML inside 'data' field.
-    Supports pagination via 'showed' parameter.
-    City selection is done via session cookie set by /ru/region/set/{id}.
-
-    Returns ~1166 services for Almaty.
-    """
-
     parser_key = "invivo"
 
     async def parse(self, url: str) -> list[ParsedItem]:
-        """
-        url format: https://invivo.kz/ru/almaty/analyzes/
-        We extract city from url and use the AJAX API.
-        """
-        # Извлекаем город из URL
         city_match = re.search(r"/ru/(\w+)/analyzes/", url)
         city_slug = city_match.group(1) if city_match else "almaty"
 
@@ -61,14 +45,12 @@ class InVivoParser(BaseParser):
             follow_redirects=True,
             verify=False,
         ) as client:
-            # Устанавливаем сессию для города
             await client.get(
                 f"https://invivo.kz/ru/region/set/{region_id}",
                 params={"next": f"/ru/{api_city}/analyzes/"},
             )
             await asyncio.sleep(0.5)
 
-            # Пагинация: собираем все страницы
             showed: list[int] = []
             page = 0
 
@@ -92,7 +74,6 @@ class InVivoParser(BaseParser):
                 for_show = data.get("for_show", [])
                 is_last = data.get("last", True)
 
-                # Парсим HTML
                 new_items = self._parse_html(html)
                 items.extend(new_items)
 
@@ -102,19 +83,16 @@ class InVivoParser(BaseParser):
                 if is_last or not for_show:
                     break
 
-                # Добавляем индексы показанных элементов
                 showed.extend(for_show)
                 await asyncio.sleep(0.3)
 
         return items
 
     def _parse_html(self, html: str) -> list[ParsedItem]:
-        """Парсит HTML из поля data."""
         soup = BeautifulSoup(html, "html.parser")
         items = []
 
         for block in soup.select(".results-analyzes-item"):
-            # Название
             name_tag = block.select_one(".results-analyzes-name")
             if not name_tag:
                 continue
@@ -122,7 +100,6 @@ class InVivoParser(BaseParser):
             if not name_raw:
                 continue
 
-            # Цена: "8 100 ₸" → убираем неразрывные пробелы и ₸
             price_tag = block.select_one(".results-analyzes-price p")
             if not price_tag:
                 continue
@@ -132,7 +109,6 @@ class InVivoParser(BaseParser):
                 continue
             price_kzt = float(price_clean)
 
-            # Срок выполнения из span внутри .results-analyzes-about
             duration_days = None
             about = block.select_one(".results-analyzes-about")
             if about:

@@ -10,7 +10,6 @@ class PriceRepository(BaseRepository[Price]):
     model = Price
 
     async def get_current_prices(self, catalog_service_id: UUID) -> list[Price]:
-        """Актуальные цены по всем клиникам для одной услуги."""
         result = await self.session.execute(
             select(Price).where(
                 Price.catalog_service_id == catalog_service_id,
@@ -22,7 +21,6 @@ class PriceRepository(BaseRepository[Price]):
     async def deactivate_clinic_service_price(
         self, clinic_id: UUID, catalog_service_id: UUID
     ) -> None:
-        """Помечаем старую цену неактуальной перед вставкой новой."""
         result = await self.session.execute(
             select(Price).where(
                 Price.clinic_id == clinic_id,

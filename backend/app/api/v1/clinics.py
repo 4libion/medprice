@@ -14,7 +14,6 @@ router = APIRouter(prefix="/clinics", tags=["clinics"])
 
 @router.get("/{clinic_id}")
 async def get_clinic(clinic_id: UUID, db: AsyncSession = Depends(get_db)):
-    """Карточка клиники со всеми актуальными услугами и ценами."""
     clinic = await db.get(Clinic, clinic_id)
     if not clinic:
         raise HTTPException(status_code=404, detail="Clinic not found")

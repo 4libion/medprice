@@ -23,9 +23,6 @@ async def search_services(
     offset: int = Query(0),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Основной поиск: услуга → список клиник с ценами.
-    """
     query = (
         select(
             Price.price_kzt,
@@ -71,7 +68,6 @@ async def search_services(
     elif sort == "updated_desc":
         query = query.order_by(Price.parsed_at.desc())
 
-    # Общее кол-во для пагинации
     count_query = select(func.count()).select_from(query.subquery())
     total = (await db.execute(count_query)).scalar_one()
 
@@ -113,7 +109,6 @@ async def autocomplete(
     similarity_score = func.similarity(func.lower(ServiceCatalog.name), q_lower)
     word_sim_score = func.word_similarity(q_lower, func.lower(ServiceCatalog.name))
 
-    # CASE WHEN вместо CAST(bool AS FLOAT) — PostgreSQL не поддерживает такой каст
     priority = func.coalesce(
         func.nullif(case((ServiceCatalog.name.ilike(f"%{q}%"), 3.0), else_=0.0), 0.0),
         func.nullif(case((word_sim_score > 0.3, 2.0), else_=0.0), 0.0),
