@@ -14,10 +14,9 @@ from app.models.raw_service import RawService
 from app.models.service_catalog import ServiceCatalog
 from app.services.price_service import PriceService
 
-
 SIMILARITY_THRESHOLD = 0.75
 EMBEDDING_MODEL = "text-embedding-3-small"
-BATCH_SIZE = 100 
+BATCH_SIZE = 100
 
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:

@@ -82,7 +82,6 @@ class Med103Parser(BaseParser):
         city_id: int,
         template_id: int,
     ) -> list[dict]:
-
         form_data = [
             ("cityId", str(city_id)),
             ("rubricId", str(rubric_id)),

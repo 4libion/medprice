@@ -14,5 +14,4 @@ class BaseParser(ABC):
     parser_key: str
 
     @abstractmethod
-    async def parse(self, url: str) -> list[ParsedItem]:
-        ...
+    async def parse(self, url: str) -> list[ParsedItem]: ...
